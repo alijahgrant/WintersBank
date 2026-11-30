@@ -1,55 +1,95 @@
-import java.util.*;
 import java.io.*;
-/// class is used for as a bank account making holding money
+import java.nio.file.Path;
+import java.util.*;
+/// class holds information about the user for verifications and account status
 public class Account{
-		private int checking = 0;
-		private int savings = 0;
-		private int total = checking + savings;
+		private double checking = 0;
+		private double savings = 0;
+		private double total = checking + savings;
 		private int accountNumber = 0;
-		private String password = "";
-		private String accountHolder = "";
-		private Scanner scan = new Scanner(System.in);
+		private String password;
+		private String accountHolder;
 
-	public Account(Scanner scan, int accountNumber){
-
-
-
-	}
-	private void getFile(Scanner scan){
-			try{
-				scan = new Scanner(new File("History.txt"));
-		}catch (FileNotFoundException fnfe){
-			System.out.println("No file.");
-			//figure out how to create file.
+// Used to retrieve accounts from history and create an account in the terminal
+	public Account(int accountNumber, String password){
+		try(Scanner scan = new Scanner(Path.of("History.txt"))) {
+			boolean found = false;
+			//iterates through history to find account information
+			while (scan.hasNextLine() && !found) {
+				String line = scan.nextLine().trim();
+				if (line.isEmpty()) {
+					continue;
+				}
+				Scanner lineScanner = new Scanner(line);
+				int fileAccountNum = lineScanner.nextInt();
+				String filePassword = lineScanner.next();
+				// Uses data from the history to create account
+				if (accountNumber == fileAccountNum && filePassword.equals(password)) {
+					this.accountNumber = fileAccountNum;
+					this.password = filePassword;
+					this.accountHolder = lineScanner.next() + " " + lineScanner.next();
+					this.checking = lineScanner.nextDouble();
+					this.savings = lineScanner.nextDouble();
+					found = true;
+				}
+				lineScanner.close();
+			}
+			if (!found) {
+				throw new IllegalArgumentException("Invalid account number or password.");
+			}
+		}catch(IOException e){
+			System.out.println("Error reading History.txt");
 		}
 	}
-	private void setCheckings(int money){
-		this.checking = money;
-
-
+	//fix/remove these when finished so people don't add money infinite money to their accounts
+	public void addChecking(double money){
+		checking+= money;
 	}
-	private void setSavings(int savings){
-		savings = savings;
+	public void subtractChecking(double money){
+		if(checking-money< 0){
+			throw new IllegalArgumentException("Not enough funds to Withdraw that much money.");
+		}else {
+			checking -= money;
+		}
+	}
+	public void addSavings(double money){
+		savings+= money;
+	}
+	public void subtractSavings(double money){
+		savings-= money;
+	}
+	public String divide(double deposit, double percent){
+		if(percent>99 || percent<1){
+			return "Asset seperation failed please enter a valid percentage";
+		}
+		this.checking += deposit/percent;
+		this.savings  += deposit/(1-percent);
+		return "Asset seperation complete.";
+	}
+	private void setCheckings(double money){
+		this.checking = money;
+	}
+	private void setSavings(double savings){
+		this.savings = savings;
 	}
 	private void setAccountNumber(int an){
 		accountNumber = an;
 	}
 	private void setPassword(String password){
-		password = password;
+		this.password = password;
 	}
-	private void setAccountHolder(){
-
+	private void setAccountHolder(String name){
+		this.accountHolder = name;
 	}
-	public int getCheckings(){
+	public double getCheckings(){
 		return checking;
 	}
-	public int getSavings(){
-		int savings = this.savings;
+	public double getSavings(){
 		return savings;
 	}
-	public int getTotal(){
-		int total = this.total;
+	public double getTotal(){
 		return total;
+
 	}
 	public int getAccountNumber(){
 		return accountNumber;

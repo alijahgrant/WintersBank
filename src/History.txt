@@ -1,0 +1,2 @@
+AccountNumber       Password        AccountHolder       Checkings       savings
+0000001             123456          Alijah Grant        0               0
